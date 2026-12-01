@@ -2,6 +2,8 @@
 
 PhysioNet/CinC Challenge 2019 데이터로 패혈증 발생 6시간 전을 예측하는 모델입니다.
 
+설계 문서: [docs/DESIGN.md](docs/DESIGN.md) (데이터와 라벨, 결측치 처리, 그래프와 모델, 평가, 한계)
+
 ## 구조
 
 ```
