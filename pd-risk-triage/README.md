@@ -32,7 +32,7 @@ PD cath image ─> ResNet-18 ────┘   (input loss는 masking)
 | `src/dataset.py` | record load , patient partition, CBC normalization, Dataset |
 | `src/model.py` | 텍스트·CBC·이미지 인코더 + 순서형 헤드 |
 | `src/losses.py` | 과소분류 가중 순서형 손실 |
-| `src/train.py` | 학습, 보정, 임계값 조정, 테스트 평가 |
+| `src/train.py` | learning, test evaluation |
 | `src/predict.py` | 규칙 + 모델을 합친 최종 판정 |
 | `src/pretrain_text.py` | 공개 메시지 긴급도 데이터로 텍스트 인코더 사전학습 |
 | `src/pretrain_image.py` | 공개 피부 감염 사진으로 이미지 인코더 사전학습 |
@@ -83,11 +83,9 @@ python -m src.train --data data/messages.jsonl --image-root data/ --out results/
     --text-model pretrained/text_encoder --image-weights pretrained/image_backbone.pt
 ```
 
-데이터셋별 열 이름과 이용 조건(신청 절차, 라이선스)은 받은 뒤 확인해야 합니다.
-
 ## 평가 지표
 
-정확도보다 **과소분류**를 먼저 봅니다. `results/metrics.json`에 규칙 + 모델 결과와 모델 단독 결과를 함께 저장합니다.
+`results/metrics.json`에 규칙 + 모델 결과와 모델 단독 결과를 함께 저장.
 
 - Highest 민감도
 - 과소분류율 (전체, 등급별)
