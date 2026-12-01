@@ -1,4 +1,4 @@
-# ICU 패혈증 조기 예측 (GCN)
+# ICU 패혈증 조기 예측
 
 PhysioNet/CinC Challenge 2019 데이터로 패혈증 발생 6시간 전을 예측하는 모델입니다.
 
