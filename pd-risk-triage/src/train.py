@@ -29,7 +29,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--data", required=True, help="JSON lines, one record per message")
     p.add_argument("--image-root", default=".")
     p.add_argument("--out", default="results")
-    p.add_argument("--text-model", default="klue/roberta-base")
+    p.add_argument("--text-model", default="klue/roberta-base",
+                   help="hub name, or the folder written by src.pretrain_text")
+    p.add_argument("--image-weights", default=None,
+                   help="backbone written by src.pretrain_image (default: ImageNet weights)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--epochs", type=int, default=10)
     p.add_argument("--batch-size", type=int, default=16)
@@ -119,7 +122,8 @@ def main() -> None:
         "test": DataLoader(make(test_r, False), batch_size=args.batch_size),
     }
 
-    model = TriageModel(args.text_model, pretrained_image=not args.no_pretrained_image).to(device)
+    model = TriageModel(args.text_model, pretrained_image=not args.no_pretrained_image,
+                        image_weights=args.image_weights).to(device)
     loss_fn = UndertriageWeightedOrdinalLoss().to(device)
     encoder_params = list(model.text.parameters()) + list(model.image.parameters())
     encoder_ids = {id(p) for p in encoder_params}

@@ -27,7 +27,10 @@ class OrdinalHead(nn.Module):
 
 class TriageModel(nn.Module):
     def __init__(self, text_model: str = "klue/roberta-base", dim: int = 256,
-                 dropout: float = 0.2, pretrained_image: bool = True):
+                 dropout: float = 0.2, pretrained_image: bool = True,
+                 image_weights: str | None = None):
+        """text_model: a hub name or a folder saved by src.pretrain_text.
+        image_weights: a backbone saved by src.pretrain_image (overrides ImageNet weights)."""
         super().__init__()
         self.text = AutoModel.from_pretrained(text_model)
         self.text_proj = nn.Linear(self.text.config.hidden_size, dim)
@@ -36,7 +39,11 @@ class TriageModel(nn.Module):
             nn.Linear(NUM_CBC_FEATURES, 64), nn.ReLU(), nn.Linear(64, dim)
         )
 
-        cnn = resnet18(weights=ResNet18_Weights.DEFAULT if pretrained_image else None)
+        use_imagenet = pretrained_image and image_weights is None
+        cnn = resnet18(weights=ResNet18_Weights.DEFAULT if use_imagenet else None)
+        if image_weights:
+            missing, _ = cnn.load_state_dict(torch.load(image_weights, map_location="cpu"), strict=False)
+            assert set(missing) <= {"fc.weight", "fc.bias"}, f"backbone weights incomplete: {missing}"
         cnn.fc = nn.Identity()
         self.image = cnn
         self.image_proj = nn.Linear(512, dim)
