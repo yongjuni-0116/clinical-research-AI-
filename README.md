@@ -15,6 +15,7 @@
 |---|---|---|---|
 | ICU 패혈증 조기 예측 | 패혈증 발생 전 고위험 환자 조기 식별 | Graph Convolutional Network (PyTorch) | PhysioNet/CinC Challenge 2019 |
 | 복막투석 재택관리 위험도 분류 | 재택 복막투석 환자 앱 내 메세지로 위험도 분류 및 의료진 조기 개입 여부 결정 | rule-based + multimodal transformer-based encoder(text·CBC·pd cath image) classification | synthetic data로 파이프라인 확인 |
+| 관상동맥 CT 기반 병변별 FFR 예측 | 침습적 FFR 없이 CCTA로 유의 협착 병변 선별 | 3D U-Net 분할 + 혈관당 20구역 협착 검출 + 패치 CNN·MLP FFR 예측, 1D CFD 시뮬레이션 라벨 | ImageCAS(분할), CFD 시뮬레이션 라벨 · 침습 FFR 확보 예정 |
 
 ---
 
@@ -52,6 +53,24 @@ SHRC 연구과제로, 세브란스 신장내과(김형우 교수님) 소속 복�
 - 모델: KLUE-RoBERTa(메시지) + MLP(CBC) + ResNet-18(출구부 사진), late fusion, 순서형 분류
 - 실제보다 낮게 분류하는 오류에 더 큰 벌점, CBC·사진이 없어도 동작
 - 최종 등급 = max(규칙, 모델)
+
+---
+
+## 관상동맥 CT 기반 병변별 FFR 예측
+
+### 문제 정의
+스텐트 시술 전 협착 정도를 판단하는 FFR은 침습적 시술로 측정합니다. 관상동맥 CT(CCTA)와 성별·나이·HbA1c·Hb만으로 협착 병변을 찾고 병변별 FFR을 예측해, 침습적 FFR이 꼭 필요한 환자를 가려내는 모델을 설계·구현하고 있습니다.
+
+### 방법
+- 관상동맥 분할(3D U-Net) 후 해부학 규칙으로 LM+LAD, LCX, RCA 분리
+- 혈관마다 중심선을 20개 등길이 구역으로 나누고, 협착 구역을 병변으로 검출
+- 병변별 직선화 CT 패치 + 형태 특징 + 임상정보로 FFR 값과 FFR ≤ 0.80 확률 예측
+- 침습적 FFR이 부족하면 1D CFD로 계산한 FFR로 사전학습 후 침습 FFR로 미세조정·평가
+- 예측 FFR 0.75~0.85(회색지대)는 침습적 FFR 권고
+
+### 현재 상태
+- 설계와 코드 구현 완료, 합성 혈관으로 기하 처리·CFD 테스트 통과
+- 침습적 FFR 데이터 확보 전으로, 성능 결과는 아직 없습니다. [자세히 보기](./ffr-ct)
 ---
 
 ## 기술 스택
