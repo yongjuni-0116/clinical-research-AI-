@@ -14,7 +14,7 @@
 | 프로젝트 | 임상 문제 | 방법 | 데이터 (재구현) |
 |---|---|---|---|
 | ICU 패혈증 조기 예측 | 패혈증 발생 전 고위험 환자 조기 식별 | Graph Convolutional Network (PyTorch) | PhysioNet/CinC Challenge 2019 |
-| 복막투석 재택관리 위험도 분류 | 재택 복막투석 환자 메시지로 의료진 연결 시점 결정 | 규칙 안전장치 + 멀티모달(텍스트·CBC·출구부 사진) 순서형 분류 | 수집 예정 (현재 합성 데이터로 파이프라인만 확인) |
+| 복막투석 재택관리 위험도 분류 | 재택 복막투석 환자 앱 내 메세지로 위험도 분류 및 의료진 조기 개입 여부 결정 | rule-based + multimodal transformer-based encoder(text·CBC·pd cath image) classification | 합성 데이터로 파이프라인 확인 |
 
 ---
 
