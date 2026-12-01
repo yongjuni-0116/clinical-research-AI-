@@ -2,6 +2,13 @@
 
 Usage:
     python -m src.train_ffr --records data/records/records.jsonl --out results/
+
+With CFD labels: pretrain on CFD records, then fine-tune and report on invasive records.
+    python -m src.train_ffr --records data/records_cfd/records.jsonl --out results_cfd/
+    python -m src.train_ffr --records data/records/records.jsonl --out results/ \
+        --init results_cfd/ffr_model.pt
+Metrics computed on CFD labels measure agreement with the simulation, not clinical accuracy.
+When --init is given, the feature scaler saved next to that checkpoint is reused.
 """
 from __future__ import annotations
 
@@ -85,6 +92,8 @@ def main() -> None:
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--patience", type=int, default=10)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--init", default=None,
+                   help="checkpoint to start from, e.g. a model pretrained on CFD labels")
     args = p.parse_args()
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -101,13 +110,22 @@ def main() -> None:
     test_r = [records[i] for i in test]
     print(f"lesions: train {len(train_r)}, val {len(val_r)}, test {len(test_r)}")
 
-    scaler = Scaler().fit(np.array([raw_tabular(r) for r in train_r], dtype=float))
+    init_scaler = os.path.join(os.path.dirname(args.init), "scaler.json") if args.init else None
+    if init_scaler and os.path.exists(init_scaler):
+        # Keep the pretrained model's feature scaling so its weights still apply.
+        with open(init_scaler) as f:
+            sc = json.load(f)
+        scaler = Scaler(); scaler.mean, scaler.std = np.array(sc["mean"]), np.array(sc["std"])
+    else:
+        scaler = Scaler().fit(np.array([raw_tabular(r) for r in train_r], dtype=float))
     loaders = {
         "train": DataLoader(LesionDataset(train_r, scaler, True), batch_size=args.batch_size, shuffle=True),
         "val": DataLoader(LesionDataset(val_r, scaler, False), batch_size=args.batch_size),
         "test": DataLoader(LesionDataset(test_r, scaler, False), batch_size=args.batch_size),
     }
     model = FFRNet(len(FIELDS)).to(device)
+    if args.init:  # CFD-pretrained -> fine-tune on invasive FFR
+        model.load_state_dict(torch.load(args.init, map_location=device))
     loss_fn = FFRLoss()
     optim = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
 

@@ -19,6 +19,8 @@ class CaseAnalysis:
     patches: list[np.ndarray] = field(default_factory=list)       # one per lesion
     tabular: list[dict] = field(default_factory=list)              # one per lesion
     warnings: list[str] = field(default_factory=list)
+    paths: dict[str, list[tuple]] = field(default_factory=dict)   # centerline per vessel
+    radii: np.ndarray | None = None                                # lumen radius map (mm)
 
 
 def analyse_case(image: np.ndarray, mask: np.ndarray, spacing,
@@ -26,7 +28,8 @@ def analyse_case(image: np.ndarray, mask: np.ndarray, spacing,
     out = CaseAnalysis()
     trees = label_vessels(mask, spacing, left_hint, right_hint)
     out.warnings += trees.warnings
-    paths = {}
+    out.radii = trees.radii
+    paths = out.paths
     for vessel, path in trees.paths.items():
         if len(path) < 20:
             out.warnings.append(f"{vessel}: centerline too short ({len(path)} voxels), skipped")

@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 SPACING = (0.5, 0.5, 0.5)  # mm, (z, y, x)
-SHAPE = (128, 128, 128)
+FOV_MM = 64.0
 
 
 def _polyline(points_mm: list[tuple], step: float = 0.25) -> np.ndarray:
@@ -20,8 +20,8 @@ def _polyline(points_mm: list[tuple], step: float = 0.25) -> np.ndarray:
     return np.concatenate(pts)
 
 
-def _paint(mask: np.ndarray, centers_mm: np.ndarray, radii_mm: np.ndarray) -> None:
-    sp = np.asarray(SPACING)
+def _paint(mask: np.ndarray, centers_mm: np.ndarray, radii_mm: np.ndarray, spacing) -> None:
+    sp = np.asarray(spacing)
     for c, r in zip(centers_mm, radii_mm):
         lo = np.maximum(np.floor((c - r) / sp).astype(int), 0)
         hi = np.minimum(np.ceil((c + r) / sp).astype(int) + 1, mask.shape)
@@ -44,9 +44,11 @@ def _vessel(points_mm, r0, r1, stenosis=None) -> tuple[np.ndarray, np.ndarray]:
     return c, np.maximum(r, 0.35)
 
 
-def make_case(lad_stenosis=(0.45, 0.7, 5.0), rca_stenosis=None, seed: int = 0) -> dict:
+def make_case(lad_stenosis=(0.45, 0.7, 5.0), rca_stenosis=None, seed: int = 0,
+              spacing=SPACING) -> dict:
     """Left tree (LM -> LAD + LCX) and a right tree (RCA). Coordinates in mm, (z, y, x)."""
-    mask = np.zeros(SHAPE, bool)
+    shape = tuple(int(FOV_MM / d) for d in spacing)
+    mask = np.zeros(shape, bool)
     lm_end = (40.0, 26.0, 44.0)
     parts = {
         # LM runs to the patient's left (+x); LAD goes anterior (-y) and down; LCX goes posterior (+y).
@@ -56,8 +58,8 @@ def make_case(lad_stenosis=(0.45, 0.7, 5.0), rca_stenosis=None, seed: int = 0) -
         "RCA": _vessel([(40.0, 26.0, 22.0), (34.0, 20.0, 12.0), (22.0, 24.0, 8.0), (10.0, 34.0, 10.0)], 2.0, 1.0, rca_stenosis),
     }
     for c, r in parts.values():
-        _paint(mask, c, r)
+        _paint(mask, c, r, spacing)
     rng = np.random.default_rng(seed)
-    image = np.where(mask, 400.0, 40.0) + rng.normal(0, 15, SHAPE)
-    return {"image": image.astype(np.float32), "mask": mask, "spacing": SPACING,
+    image = np.where(mask, 400.0, 40.0) + rng.normal(0, 15, shape)
+    return {"image": image.astype(np.float32), "mask": mask, "spacing": tuple(spacing),
             "truth": {"lad_stenosis": lad_stenosis, "rca_stenosis": rca_stenosis}}
