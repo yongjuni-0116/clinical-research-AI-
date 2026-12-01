@@ -15,7 +15,7 @@ src/
 ## 파이프라인
 
 1. **분할**: 환자 단위로 train/val/test = 70/15/15 (패혈증 발생 여부를 기준으로 stratification)
-2. **결측치 보간** (학습 데이터로만 학습)
+2. **결측치 보정** (학습 데이터로만 학습)
    - 환자 안에서 과거 값으로 forward fill
    - 남은 결측은 활력징후 기준으로 가장 유사한 학습 데이터 k개의 평균으로 보간 (unlabeled)
    - 그래도 남으면 학습 데이터 median
@@ -32,4 +32,4 @@ pip install -r requirements.txt
 python -m src.train --data-dir data/physionet2019 --out results/
 ```
 
-결과는 `results/metrics.json`에 저장됩니다.
+결과는 `results/metrics.json`에 저장.
