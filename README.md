@@ -1,4 +1,4 @@
-# healthcareml
+# healthcare AI experiences
 
 임상 현장의 문제를 머신러닝으로 풀어 온 작업들을 공개 가능한 형태로 정리한 저장소입니다.
 
