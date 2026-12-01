@@ -15,7 +15,7 @@
 |---|---|---|---|
 | ICU 패혈증 조기 예측 | 패혈증 발생 전 고위험 환자 조기 식별 | Graph Convolutional Network (PyTorch) | PhysioNet/CinC Challenge 2019 |
 | 복막투석 재택관리 위험도 분류 | 재택 복막투석 환자 앱 내 메세지로 위험도 분류 및 의료진 조기 개입 여부 결정 | rule-based + multimodal transformer-based encoder(text·CBC·pd cath image) classification | synthetic data로 파이프라인 확인 |
-| 관상동맥 CT 기반 병변별 FFR 예측 | 침습적 FFR 없이 CCTA로 유의 협착 병변 선별 | 3D U-Net 분할 + 혈관당 20구역 협착 검출 + 패치 CNN·MLP FFR 예측, 1D CFD 시뮬레이션 라벨 | ImageCAS(분할), CFD 시뮬레이션 라벨 · 침습 FFR 확보 예정 |
+| 관상동맥 CT 기반 병변별 FFR 예측 | 침습적 FFR 없이 Conary CT와 환자 혈액검사 결과 바탕으로 FFR 예측 | 3D U-Net segmentation + 혈관당 20구역 stenosis detection + patch CNN·MLP FFR prediction, CFD simulation labeling | ImageCAS(segmentation)|
 
 ---
 
