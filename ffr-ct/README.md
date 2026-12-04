@@ -4,6 +4,7 @@ invasive 한 CT angiography를 통한 FFR 측정 대신, noninvasive한 관상�
 
 
 > CT angio로 측정한 FFR과 함께 coronary C가 공존하는 데이터셋이 부족하여, 데이터의 일부는 Computational fluid dynamics 시뮬레이션으로 modeling한 vessel에서 추정한 FFR를 데이터셋에 추가해 학습/평가했습니다. 
+
 설계 문서: [docs/DESIGN.md](docs/DESIGN.md)
 
 ## 파이프라인
