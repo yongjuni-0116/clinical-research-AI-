@@ -18,21 +18,26 @@
 
 ---
 
-## ICU 패혈증 조기 예측
+## 관상동맥 CT 기반 병변별 FFR 예측
 
 ### 문제 정의
-ICU 환자의 v/s, CBC, oximetry 수치로 **6시간 전** 패혈증 발생을 예측하는 모델을 만들었습니다.
+본 개발작업은 본과 2학년 당시 세브란스 심장내과 김중선 교수님께서 진행하신 선택과목 "바이오공학 기반 심혈관 스텐트 디자인" 당시 진행했던 연구입니다. stent insertion 전 협착 정도를 판단하는 FFR은 CT angiography를 통해 아데노신으로 최대 혈류 상태를 만든 뒤, stenosis 전후의 압력 비율 측정해 판단합니다. 해당 침습적 시술 대신, 관상동맥 CT와 성별·나이·Hb만으로 stenosis 병변 별 FFR을 예측해, 침습적 FFR이 꼭 필요한 환자를 가려내는 모델을 설계하였습니다. 
+
 
 ### 데이터
-- 출처: Sepsis Prediction Dataset, PhysioNet Computing in Cardiology Challenge 2019
-- 입력: 챌린지에서 제공한 시간별 변수 그대로 사용 (v/s, CBC, oximetry)
-- 라벨 정의: 데이터셋 내 SepsisLabel, Sepsis-3 기준 그대로 사용
+ImageCAS (CCTA 약 1,000건, 관상동맥 분할)	분할 학습
+ASOCA (정상 20 + 질환 20건, 분할·중심선)	분할·중심선 검증
+병원 데이터 (CCTA + 침습적 FFR + 임상정보, 확보 예정)	병변 검출·FFR 학습과 평가
 
 ### 방법
-- 모델: Graph Convolutional Network (GCN)
-- 결측치 처리: 학습 데이터 내 가장 유사한 환자 데이터를 기준으로 interpolation
+- 관상동맥 분할(3D U-Net) 후 해부학 규칙으로 LM+LAD, LCX, RCA 분리
+- 혈관마다 중심선을 20개 등길이 구역으로 나누고, 협착 구역을 병변으로 검출
+- 병변별 직선화 CT 패치 + 형태 특징 + 임상정보로 FFR 값과 FFR ≤ 0.80 확률 예측
+- 침습적 FFR이 부족하면 CFD(Ansys, 전산유체역학프로그램)로 계산한 FFR로 사전학습 후 침습 FFR로 미세조정·평가
+- 예측 FFR 0.75~0.85(grey area)는 침습적 FFR 권고
 
 ---
+
 
 ## 복막투석 재택관리 위험도 분류
 
@@ -55,24 +60,19 @@ ICU 환자의 v/s, CBC, oximetry 수치로 **6시간 전** 패혈증 발생을 �
 - 최종 등급 = max(규칙, 모델)
 
 ---
-
-## 관상동맥 CT 기반 병변별 FFR 예측
+## ICU 패혈증 조기 예측
 
 ### 문제 정의
-본 개발작업은 본과 2학년 당시 세브란스 심장내과 김중선 교수님께서 진행하신 선택과목 "바이오공학 기반 심혈관 스텐트 디자인" 당시 진행했던 연구입니다. stent insertion 전 협착 정도를 판단하는 FFR은 CT angiography를 통해 아데노신으로 최대 혈류 상태를 만든 뒤, stenosis 전후의 압력 비율 측정해 판단합니다. 해당 침습적 시술 대신, 관상동맥 CT와 성별·나이·Hb만으로 stenosis 병변 별 FFR을 예측해, 침습적 FFR이 꼭 필요한 환자를 가려내는 모델을 설계하였습니다. 
-
+ICU 환자의 v/s, CBC, oximetry 수치로 **6시간 전** 패혈증 발생을 예측하는 모델을 만들었습니다.
 
 ### 데이터
-ImageCAS (CCTA 약 1,000건, 관상동맥 분할)	분할 학습
-ASOCA (정상 20 + 질환 20건, 분할·중심선)	분할·중심선 검증
-병원 데이터 (CCTA + 침습적 FFR + 임상정보, 확보 예정)	병변 검출·FFR 학습과 평가
+- 출처: Sepsis Prediction Dataset, PhysioNet Computing in Cardiology Challenge 2019
+- 입력: 챌린지에서 제공한 시간별 변수 그대로 사용 (v/s, CBC, oximetry)
+- 라벨 정의: 데이터셋 내 SepsisLabel, Sepsis-3 기준 그대로 사용
 
 ### 방법
-- 관상동맥 분할(3D U-Net) 후 해부학 규칙으로 LM+LAD, LCX, RCA 분리
-- 혈관마다 중심선을 20개 등길이 구역으로 나누고, 협착 구역을 병변으로 검출
-- 병변별 직선화 CT 패치 + 형태 특징 + 임상정보로 FFR 값과 FFR ≤ 0.80 확률 예측
-- 침습적 FFR이 부족하면 CFD(Ansys, 전산유체역학프로그램)로 계산한 FFR로 사전학습 후 침습 FFR로 미세조정·평가
-- 예측 FFR 0.75~0.85(grey area)는 침습적 FFR 권고
+- 모델: Graph Convolutional Network (GCN)
+- 결측치 처리: 학습 데이터 내 가장 유사한 환자 데이터를 기준으로 interpolation
 
 ---
 
